@@ -18,9 +18,9 @@ function parseShopDunk(html){
     while((c=rc.exec(seg))){const n=ent(c[1]).split(' · ')[0].trim();if(n&&!colors.some(x=>x[0]===n))colors.push([n,c[2]])}}
   return {name,list,sale,colors};
 }
-export default async (req) => {
+async function handle(req) {
   const slug = (new URL(req.url).searchParams.get('slug') || '').toLowerCase();
-  const head = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' };
+  const head = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, s-maxage=300, max-age=60' };
   if (!/^[a-z0-9][a-z0-9-]{0,200}$/.test(slug)) return new Response(JSON.stringify({ ok: false, error: 'slug' }), { status: 400, headers: head });
   try {
     const r = await fetch('https://shopdunk.com/products/' + slug, { headers: { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36', 'accept-language': 'vi-VN,vi;q=0.9' }, redirect: 'follow', signal: AbortSignal.timeout(8000) });
@@ -29,7 +29,7 @@ export default async (req) => {
     if (!d || !d.name || !d.list) return new Response(JSON.stringify({ ok: false, error: 'parse' }), { status: 502, headers: head });
     return new Response(JSON.stringify({ ok: true, ...d }), { headers: head });
   } catch (e) {
-    return new Response(JSON.stringify({ ok: false, error: String(e && e.message || e) }), { status: 502, headers: head });
+    return new Response(JSON.stringify({ ok: false, error: String((e && e.message) || e) }), { status: 502, headers: head });
   }
-};
-export const config = { path: '/api/sd' };
+}
+export default { fetch: handle };
