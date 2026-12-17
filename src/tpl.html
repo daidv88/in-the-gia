@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chọn sản phẩm in</title>
+<meta name="claude:search" content="Công cụ in thẻ giá điện thoại theo từng bước: chọn hãng, năm ra mắt, mẫu máy và màu, chọn thêm nhiều mẫu, nhập tên, giá niêm yết, giá khuyến mãi và link, đặt số lượng in cho từng mẫu rồi xem và in thẻ giá đúng kích thước ảnh mặt trước, hoặc xuất ra file PDF. Gồm iPhone và Samsung Galaxy, thẻ có mã QR dẫn tới link sản phẩm.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6570,#9aa5b0);--line:light-dark(#e3e7eb,#262d35);--card:light-dark(#f5f7f9,#171d24);--acc:#ffd84a;--accink:#101418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:var(--accink)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:26px 20px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0;max-width:62ch}
+ol.steps{list-style:none;display:grid;grid-template-columns:repeat(7,minmax(96px,1fr));padding:4px 0 2px;margin:22px 0 0;overflow-x:auto;scrollbar-width:none}
+ol.steps li{position:relative}
+ol.steps li+li::before{content:"";position:absolute;top:21px;right:calc(50% + 20px);left:calc(-50% + 20px);height:3px;border-radius:2px;background:rgba(16,20,24,.18)}
+ol.steps li.done+li::before,ol.steps li.done.cur::before{background:var(--accink)}
+ol.steps button{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--accink);font:700 14px/1.25 Manrope,sans-serif;cursor:pointer;padding:0 4px 4px;text-align:center;border-radius:12px}
+ol.steps button:focus-visible{outline:2px solid var(--accink);outline-offset:2px}
+ol.steps .dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2.5px solid var(--accink);background:rgba(255,255,255,.55);font-size:16px;font-weight:800;margin-bottom:6px;transition:transform .15s}
+ol.steps button:not(:disabled):hover .dot{transform:scale(1.07)}
+ol.steps li.done .dot{background:var(--accink);color:var(--acc)}
+ol.steps button[aria-current=step] .dot{background:#fff;box-shadow:0 0 0 5px rgba(16,20,24,.15);color:var(--accink)}
+ol.steps .t{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ol.steps button[aria-current=step] .t{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+ol.steps button:disabled{opacity:.42;cursor:default}
+ol.steps small{display:block;font-weight:500;font-size:12.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+main .wrap{padding-block:28px 40px}
+h2{font-size:clamp(24px,3.5vw,32px);line-height:1.1;margin:0 0 4px}
+h3{font-size:18px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.opt{display:flex;flex-direction:column;gap:4px;min-height:88px;padding:16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit;text-align:start;cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt b{font-size:19px;line-height:1.2}.opt span{color:var(--mute);font-size:14px}
+.opt.big{min-height:140px;justify-content:flex-end}.opt.big b{font-size:28px}
+button:focus-visible,input:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+.sw{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.2);margin-bottom:6px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--acc);color:var(--accink);width:max-content}
+.tag.off{background:var(--line);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.bar label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.bar input[type=checkbox]{width:20px;height:20px}
+input.tx{width:100%;font:16px Manrope,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.bar input.tx{flex:1 1 220px;width:auto}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
+.btn{min-height:44px;padding:10px 20px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 16px Manrope,sans-serif;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}.btn.sm{min-height:40px;padding:6px 14px;font-size:14px}
+.btn:disabled{opacity:.35;cursor:default}
+.list{display:grid;gap:10px;margin:0 0 20px;padding:0;list-style:none}
+.list li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.list li>div{display:flex;gap:12px;align-items:center}
+.list .sw{margin:0;flex:none}
+.ask{background:var(--acc);color:var(--accink);border-radius:14px;padding:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.ask b{font-size:22px}.ask .btn{border-color:var(--accink);color:var(--accink)}.ask .btn.pri{background:var(--accink);color:var(--acc)}
+.card{border:2px solid var(--line);border-radius:14px;padding:16px;background:var(--card);margin-bottom:14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.fields label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.fields .wide{grid-column:1/-1}
+.req{color:#c8363a}
+.lk{font-weight:400;font-size:14px;color:var(--mute);line-height:1.8}.lk i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.2);margin:0 4px 0 2px;vertical-align:-1px}.lk .bad{color:#c8363a;font-weight:600}.lk .okk{color:#1a7f37;font-weight:600}
+.qty{display:flex;gap:6px;align-items:center}
+.qty input{width:84px;font:700 18px Manrope,sans-serif;text-align:center;padding:6px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.qty .btn{min-width:44px;padding:0;font-size:20px}
+.total{font-size:20px;font-weight:800;margin:6px 0 0}
+.sheet{display:flex;flex-wrap:wrap;gap:0;background:#fff;padding:8px;border-radius:8px;border:1px solid var(--line);overflow-x:auto}
+.msg{color:var(--mute);min-height:1.5em}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}footer .wrap{padding-block:16px}
+@media(prefers-reduced-motion:no-preference){.opt,.btn{transition:border-color .15s,background .15s}}
+/*L*/.lb,.lb *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lb{width:calc(var(--w) * 2);height:var(--h);font-size:var(--f);display:flex;background:#fff;color:#111;break-inside:avoid;page-break-inside:avoid;flex:none;margin:1mm}
+.lb .ph{position:relative;width:var(--w);height:var(--h);flex:none}
+.lb .ph>img{display:block;width:100%;height:100%}
+.lb .bk{position:absolute;inset:0;border:.3mm solid #222;border-radius:7mm 0 0 7mm;background:linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%,rgba(0,0,0,.08)),var(--c)}
+.lb .bump{position:absolute;left:7%;top:5%;width:62%;height:17%;border-radius:2.6em;background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 .25mm rgba(0,0,0,.18);display:flex;align-items:center;gap:6%;padding-left:5%}
+.lb .bump i{width:26%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#2a3550 18%,#0c0c10 22% 62%,#c9ccd1 66% 74%,#555 78%)}
+.lb .tx{width:var(--w);height:var(--h);flex:none;display:flex;flex-direction:column;justify-content:space-evenly;padding:calc(var(--h) * .06) 4% calc(var(--h) * .05) 9%;overflow:hidden;text-align:left;border:.3mm solid #1d1d1f;border-left:0;border-radius:0 12mm 12mm 0;font-family:Arial,Helvetica,sans-serif;color:#1d1d1f}
+.lb .br{font-size:.78em;font-weight:700;color:#86868b;letter-spacing:.04em;text-transform:uppercase}
+.lb .nm{font-size:1.15em;font-weight:800;line-height:1.15;margin:0 0 .35em;overflow-wrap:anywhere}
+.lb .cls{display:flex;flex-wrap:wrap;align-items:center;gap:.35em;font-size:.9em;color:#424245;margin-bottom:.2em}
+.lb .cls.many{gap:.25em}.lb .cls.many i{width:.95em;height:.95em}.lb .cls span{display:inline-flex;align-items:center;gap:.35em}
+.lb .cls b{font-weight:700;margin-right:.15em}.lb .cls i{width:1.15em;height:1.15em;border-radius:50%;border:.2mm solid rgba(0,0,0,.25);flex:none}
+.lb hr{border:0;border-top:.25mm solid #d2d2d7;margin:.4em 0;width:100%}
+.lb .hd{flex:none}.lb .pz{flex:none;display:flex;flex-direction:column;justify-content:center;gap:.05em;min-height:0}
+.lb .lbl{font-size:.8em;color:#6e6e73;font-weight:600}
+.lb .ny{font-size:1.15em;color:#6e6e73;text-decoration:line-through;text-decoration-thickness:.2mm}
+.lb .row{display:flex;align-items:center;gap:.5em;margin-top:.35em}
+.lb .off{background:#e30613;color:#fff;font-size:.8em;font-weight:800;padding:.15em .5em;border-radius:.4em}
+.lb .pr{font-size:min(2.35em, calc(var(--w) * .145));font-weight:800;color:#e30613;line-height:1.05;white-space:nowrap;letter-spacing:-.01em}
+.lb .ft{display:flex;align-items:center;gap:.8em;flex:none}
+.lb .qr{width:48%;aspect-ratio:1;background:#183fc6;padding:2.5%;border-radius:8%;flex:none}
+.lb .qr img{display:block;width:100%;height:100%;background:#fff;border-radius:10%;padding:6%;image-rendering:pixelated}
+.lb .ft small{font-size:.72em;color:#6e6e73;line-height:1.3}
+.lb .ft b{display:block;color:#1d1d1f;font-size:1.1em}/*L*/
+@media print{html{-webkit-print-color-adjust:exact;print-color-adjust:exact}header,footer,.noprint{display:none!important}main .wrap{padding:0;max-width:none}.sheet{display:block;border:0;padding:0;overflow:visible;border-radius:0}body{background:#fff}.lb{margin:0;break-after:page;page-break-after:always}.lb:last-child{break-after:auto;page-break-after:auto}}
+.sheet{gap:6px}
+</style></head><body>
+<header class="noprint"><div class="wrap">
+<h1>In thẻ giá sản phẩm</h1>
+<p>Chọn máy và màu, nhập giá, đặt số lượng rồi in thẻ giá đúng kích thước ảnh mặt trước, hoặc xuất ra file PDF.</p>
+<ol class="steps" id="steps"></ol>
+</div></header>
+<main><div class="wrap" id="view"></div></main>
+<footer class="noprint"><div class="wrap">Dữ liệu máy và màu lấy từ DANH SÁCH SẢN PHẨM.xlsx. Ô màu chỉ để minh hoạ.</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const D=__DATA__;
+const STEPS=['Hãng','Năm ra mắt','Mẫu máy','Màu sắc','Thêm mẫu','Thông tin','Số lượng','Mẫu in'];
+const HEX={black:'#1c1c1e',white:'#f2f2ee',blue:'#4a6fa5',green:'#6f9a7a',yellow:'#f1d86a',pink:'#f3c1cb',red:'#c8363a',gray:'#8a8d91',grey:'#8a8d91',graphite:'#4a4b4f',silver:'#d6d8db',gold:'#e6c9a0',purple:'#a58bc9',violet:'#8a70c0',lavender:'#c9b8e8',orange:'#e8873a',tangerine:'#f08a3c',peach:'#f6c3a6',lime:'#cfe27a',mint:'#bfe6d2',jade:'#5fa88a',sage:'#a9b79b',teal:'#3f8f92',navy:'#1f2c4a',indigo:'#3f4a8a',cream:'#f1e8d4',natural:'#c9c1b3',desert:'#c7a989',burgundy:'#6d2333',coral:'#e8735c',amber:'#f0b43a',pistachio:'#b9d39a',glacier:'#dfeaf0',ultramarine:'#2f45a8',blueberry:'#3d4a8a',sky:'#9ec9ea',icy:'#cfe4f0',cobalt:'#4a4fb0',sapphire:'#2f5a9e',sandstone:'#d98c5a',marble:'#c7c7c2',onyx:'#202124',phantom:'#202124',cloud:'#f4f5f6',star:'#f6f6f2',night:'#2a3245',space:'#2b2b2e',jet:'#111',mist:'#b7cbe0',deep:'#24375e',soft:'#f4cfd6',light:'#ead7b4',cosmic:'#e2733a',crafted:'#232325','đen':'#1c1c1e','trắng':'#f2f2ee','xanh':'#4a6fa5','dương':'#3a6fd8','lá':'#4c9a5a','ngọc':'#5fa88a','đỏ':'#c8363a','hồng':'#f3a6b8','vàng':'#f1d86a','tím':'#8a70c0','xám':'#8a8d91','bạc':'#d6d8db','cam':'#e8873a','nâu':'#7a5235','be':'#e8dcc4',brown:'#7a5235',clear:'#eef2f5',transparent:'#eef2f5',moonrise:'#c9b8e8',sunset:'#f08a3c',beige:'#e8dcc4',khaki:'#b8a77a',olive:'#7a7a3a',charcoal:'#36393d',twill:'#3a3d42'};
+const hex=n=>{for(const x of n.toLowerCase().split(/[\s/-]+/))if(x!=='titanium'&&x!=='shadow'&&HEX[x])return HEX[x];return n.toLowerCase().includes('titanium')?'#b9b4ab':'#9aa0a6'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const num=s=>+String(s||'').replace(/\D/g,'')||0;
+const vnd=n=>n.toLocaleString('vi-VN')+'đ';
+const FF={bar:'Máy thẳng',foldable:'Máy gập'};
+const IMG=__IMG__;
+const DEF={w:84,h:118};
+const imgOf=it=>it.img?{src:it.img,w:it.iw,h:it.ih,up:1}:IMG[it.s]?{src:IMG[it.s][0],w:IMG[it.s][1],h:IMG[it.s][2]}:IMG[it.ms]?{src:IMG[it.ms][0],w:IMG[it.ms][1],h:IMG[it.ms][2]}:null;
+const BLANK={step:0,brand:null,year:null,model:null,color:null,vnOnly:false,q:'',items:[],ok:false};
+let S=JSON.parse(JSON.stringify(BLANK)),DL=null;
+const $=i=>document.getElementById(i);
+const cur=()=>D.find(m=>m.s===S.model);
+const col=()=>cur()?.c.find(c=>c.s===S.color);
+const sel=()=>!S.brand?0:!S.model?2:3;
+const SDC=__SDC__;
+const SDI=__SDI__;
+const LIVE=/^https?:$/.test(location.protocol)&&!/claude|anthropic|localhost/.test(location.hostname);const hasCol=it=>{const g=sdSlug(it.link);return !!(g&&((it.lv===g&&it.lc&&it.lc.length)||SDC[g]))};let LT={};
+function liveFetch(i){const it=S.items[i];if(!it)return;const g=sdSlug(it.link);if(!LIVE||!g||it.lv===g||it.lp===g)return;it.lp=g;const ui=()=>{const e=$('lk'+i);if(e)e.innerHTML=lkInfo(S.items[i])};ui();fetch('/api/sd?slug='+encodeURIComponent(g)).then(r=>r.json()).then(d=>{const x=S.items[i];if(!x||sdSlug(x.link)!==g)return;x.lp=null;if(!d||!d.ok){x.lf=g;ui();return}const cur=JSON.stringify([x.name,x.list,x.sale]);if(!x.name.trim()||cur===x.afv){x.name=d.name;x.list=String(d.list);x.sale=d.sale?String(d.sale):'';x.afv=JSON.stringify([x.name,x.list,x.sale])}x.lv=g;x.lc=d.colors||[];x.af=g;S.ok=false;if(S.step===5){const need=!!(sdSlug(x.link)&&!hasCol(x)),has=!!$('f'+i+'colors');if(need!==has){render();return}for(const f of ['name','list','sale']){const e=$('f'+i+f);if(e&&document.activeElement!==e)e.value=x[f]}ui();steps();const n=$('next');if(n)n.disabled=!can(6);const h=$('hint');if(h)h.textContent=infoOk()?'':'Còn thiếu tên, giá niêm yết, hoặc link không phải của ShopDunk.'}save()}).catch(()=>{const x=S.items[i];if(x){x.lp=null;x.lf=g}ui()})}
+function autoFill(it){const g=sdSlug(it.link);if(!g||!SDI[g]||it.af===g)return false;const [n,l,k]=SDI[g];it.name=n;it.list=String(l);it.sale=k?String(k):'';it.af=g;it.afv=JSON.stringify([it.name,it.list,it.sale]);return true}
+const sdSlug=l=>{l=(l||'').trim();if(!l)return null;try{const u=new URL(/^https?:\/\//i.test(l)?l:'https://'+l);if(!/^(www\.)?shopdunk\.com$/i.test(u.hostname))return false;const m=u.pathname.match(/^\/products\/([^/]+)\/?$/);return m?decodeURIComponent(m[1]).toLowerCase():''}catch(e){return false}};
+const linkOk=it=>sdSlug(it.link)!==false;
+const colorsOf=it=>{const g=sdSlug(it.link);if(g&&it.lv===g&&it.lc&&it.lc.length)return it.lc;if(g&&SDC[g])return SDC[g];return (it.colors||'').split(',').map(x=>x.trim()).filter(Boolean).map(n=>[n,hex(n)])};
+const infoOk=()=>S.items.every(i=>i.name.trim()&&num(i.list)&&linkOk(i));
+const maxStep=()=>!S.items.length?sel():!infoOk()?5:S.ok?7:6;
+const can=i=>i===1?false:i<=3?i<=sel():i<=maxStep();
+const total=()=>S.items.reduce((a,i)=>a+i.qty,0);
+const label=i=>[S.brand,S.year,cur()?.m,col()?.n,S.items.length?S.items.length+' mẫu':'',S.items.length&&infoOk()?'Đã nhập':'',S.items.length?total()+' thẻ':'',S.ok?'Sẵn sàng':''][i]||'';
+const save=()=>window.claude?.hot?.snapshot?.(()=>({...S,items:S.items.map(i=>({...i,img:null}))}));
+function go(i){if(!can(i))return;S.step=i;render();$('view').querySelector('h2')?.focus()}
+function pick(k,v){
+ if(k==='layout'){S.layout=v;render();return}
+ S[k]=v;const o=['brand','year','model','color'];o.slice(o.indexOf(k)+1).forEach(x=>S[x]=null);
+ if(k==='color'){const m=cur(),c=col();if(!S.items.some(i=>i.s===c.s)){S.items.push({s:c.s,ms:m.s,b:m.b,m:m.m,y:m.y,c:c.n,name:'',list:'',sale:'',link:'',qty:1});S.ok=false}S.step=4}
+ else S.step=k==='brand'?2:o.indexOf(k)+1;
+ render();$('view').querySelector('h2')?.focus()}
+function steps(){$('steps').innerHTML=STEPS.map((t,i)=>{if(i===1)return '';const dn=i!==S.step&&can(i)&&!!label(i)&&(i<S.step||i<=maxStep()),n=i<1?i+1:i;return `<li class="${dn?'done':''}${i===S.step?' cur':''}"><button data-go="${i}" ${i===S.step?'aria-current="step"':''} ${can(i)?'':'disabled'} aria-label="Bước ${n}: ${t}"><span class="dot" aria-hidden="true">${dn?'✓':n}</span><span class="t">${t}</span><small>${esc(label(i))||'&nbsp;'}</small></button></li>`}).join('');const o=$('steps'),c=o.querySelector('.cur');if(c&&o.scrollWidth>o.clientWidth)o.scrollLeft=c.offsetLeft-o.clientWidth/2+c.offsetWidth/2}
+function opt(k,v,title,sub,extra='',big=''){return `<button class="opt ${big}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${S[k]===v}">${extra}<b>${esc(title)}</b><span>${sub}</span></button>`}
+function nav(next,txt='Tiếp tục'){return `<div class="nav noprint"><button class="btn" data-go="${S.step===2?0:S.step-1}" ${S.step?'':'disabled'}>Quay lại</button>${next?`<button class="btn pri" id="next" data-go="${S.step?S.step+1:2}" ${can(S.step?S.step+1:2)?'':'disabled'}>${txt}</button>`:''}</div>`}
+const QR={};
+function qr(link){if(!/^https?:\/\//i.test(link))return null;if(link in QR)return QR[link];
+ try{const d=document.createElement('div');new QRCode(d,{text:link,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});QR[link]=d.querySelector('canvas').toDataURL()}catch(e){QR[link]=null}return QR[link]}
+function lkInfo(it){const g=sdSlug(it.link);if(g===null)return '';if(g===false)return '<b class="bad">Chỉ nhận link từ https://shopdunk.com/</b>';if(!g)return '<b class="bad">Hãy dán link trang sản phẩm, dạng shopdunk.com/products/...</b>';const lv=it.lv===g,c=lv&&it.lc&&it.lc.length?it.lc:SDC[g],d=lv?'<b class="okk">Đã lấy tên, giá và màu mới nhất từ ShopDunk. Bạn có thể sửa lại bên dưới.</b><br>':it.lp===g?'<b>Đang lấy giá mới nhất từ ShopDunk…</b><br>':SDI[g]?`<b class="okk">Đã tự điền tên và giá từ ShopDunk (dữ liệu ngày 17/12/2026${LIVE&&it.lf===g?', chưa đọc được giá mới nhất':''}). Bạn có thể sửa lại bên dưới.</b><br>`:'<b class="bad">Chưa có dữ liệu tên, giá cho link này. Hãy nhập tay.</b><br>';return d+(c?`Màu lấy từ ShopDunk: ${c.map(([n,h])=>`<i style="background:${/^#[0-9a-f]{3,8}$/i.test(h)?h:'#9aa0a6'}"></i>${esc(n)}`).join(', ')}`:'Sản phẩm này trên ShopDunk chỉ có một màu hoặc chưa có trong dữ liệu màu.')}
+const url=l=>{l=l.trim();return !l?'':/^https?:\/\//i.test(l)?l:'https://'+l};
+function tag(it){const l=num(it.list),s=num(it.sale),has=s&&s<l,q=sdSlug(it.link)?qr(url(it.link)):null,pro=/pro|ultra/i.test(it.m),im=imgOf(it),z=im||DEF;
+ const ph=im?`<img alt="" src="${esc(im.src)}">`:`<div class="bk" style="--c:${hex(it.c)}"></div><div class="bump"><i></i><i></i>${pro?'<i></i>':''}</div>`;
+ const cl=colorsOf(it);
+ return `<div class="lb" style="--w:${z.w}mm;--h:${z.h}mm;--f:${Math.min(z.h*.047,z.w*.064).toFixed(2)}mm"><div class="ph">${ph}</div><div class="tx"><div class="hd"><div class="nm">${esc(it.name)}</div>${cl.length?`<div class="cls${cl.length>6?' many':''}"><b>Màu:</b>${cl.map(([n,h])=>`<i title="${esc(n)}" style="background:${/^#[0-9a-f]{3,8}$/i.test(h)?h:'#9aa0a6'}"></i>`).join('')}</div>`:''}<hr></div><div class="pz">${has?`<div class="lbl">Giá niêm yết</div><div class="ny">${vnd(l)}</div><div class="row"><div class="lbl">Giá khuyến mãi</div><span class="off">-${Math.round((1-s/l)*100)}%</span></div><div class="pr">${vnd(s)}</div>`:`<div class="lbl">Giá bán</div><div class="pr">${vnd(l)}</div>`}</div>${q?`<div class="ft"><div class="qr"><img alt="" src="${q}"></div><small><b>Quét mã QR</b>để xem chi tiết và khuyến mãi</small></div>`:''}</div></div>`}
+const sheet=()=>S.items.flatMap(it=>Array(it.qty).fill(0).map(()=>tag(it))).join('');
+function render(){
+ steps();let h='';
+ if(S.step===0){const bs=[...new Set(D.map(m=>m.b))];
+  h=`<h2 tabindex="-1">Bạn chọn hãng nào?</h2><p class="sub">${S.items.length?`Đã chọn ${S.items.length} mẫu. Chọn tiếp mẫu khác.`:`Có ${D.length} mẫu máy trong danh sách.`}</p><div class="grid">${bs.map(b=>{const ms=D.filter(m=>m.b===b);return opt('brand',b,b,`${ms.length} mẫu · ${Math.min(...ms.map(m=>m.y))}–${Math.max(...ms.map(m=>m.y))}`,'','big')}).join('')}</div>`}
+ if(S.step===1){const ys=[...new Set(D.filter(m=>m.b===S.brand).map(m=>m.y))].sort((a,b)=>b-a);
+  h=`<h2 tabindex="-1">Máy ra mắt năm nào?</h2><p class="sub">Các năm có mẫu ${esc(S.brand)}.</p><div class="grid">${ys.map(y=>opt('year',y,y,esc(D.filter(m=>m.b===S.brand&&m.y===y).map(m=>m.m).join(', ')),'','big')).join('')}</div>`}
+ if(S.step===2){const q=S.q.trim().toLowerCase(),ms=D.filter(m=>m.b===S.brand&&(!q||m.m.toLowerCase().includes(q))).sort((a,b)=>b.y-a.y);
+  h=`<h2 tabindex="-1">Chọn mẫu máy</h2><p class="sub">Tất cả mẫu ${esc(S.brand)}, mới nhất trước.</p><div class="bar"><input class="tx" type="search" id="q" placeholder="Tìm theo tên mẫu" value="${esc(S.q)}" aria-label="Tìm mẫu máy"></div><div class="grid">${ms.map(m=>opt('model',m.s,m.m,`${m.y} · ${FF[m.f]||esc(m.f)} · ${m.c.length} màu`)).join('')||'<p class="sub">Không có mẫu nào khớp.</p>'}</div>`}
+ if(S.step===3){const m=cur(),cs=m.c.filter(c=>!S.vnOnly||c.v);
+  h=`<h2 tabindex="-1">Chọn màu cho ${esc(m.m)}</h2><p class="sub">${m.c.length} màu, ${m.c.filter(c=>c.o).length} màu chỉ bán online.</p><div class="bar"><label><input type="checkbox" id="vn" ${S.vnOnly?'checked':''}> Chỉ hiện màu có bán tại Việt Nam</label></div><div class="grid">${cs.map(c=>{const inL=S.items.some(i=>i.s===c.s);return opt('color',c.s,c.n,inL?'<span class="tag off">Đã có trong danh sách</span>':c.o?'<span class="tag">Chỉ bán online</span>':(c.v?'Có bán tại VN':'<span class="tag off">Chưa rõ tại VN</span>'),`<div class="sw" style="background:${hex(c.n)}"></div>`)}).join('')}</div>`}
+ if(S.step===4){
+  h=`<h2 tabindex="-1">Đã chọn ${S.items.length} mẫu</h2><p class="sub">Xoá mẫu chọn nhầm, hoặc chọn thêm mẫu khác.</p><ul class="list">${S.items.map((it,i)=>`<li><div><span class="sw" style="background:${hex(it.c)}"></span><div><b>${esc(it.m)}</b><br><span class="sub">${esc(it.c)} · ${it.y}</span></div></div><button class="btn sm" data-del="${i}">Xoá</button></li>`).join('')}</ul>${S.items.length?`<div class="ask"><b>Chọn thêm mẫu?</b><div class="bar" style="margin:0"><button class="btn" id="more">Có, chọn thêm</button><button class="btn pri" data-go="5">Không, nhập thông tin</button></div></div>`:`<button class="btn pri" id="more">Chọn mẫu</button>`}`}
+ if(S.step===5){
+  h=`<h2 tabindex="-1">Thông tin sản phẩm</h2><p class="sub">Dán link sản phẩm ShopDunk, tên, giá và màu sẽ tự điền, sau đó bạn có thể sửa. Ô có dấu <span class="req">*</span> là bắt buộc. Giá nhập số, ví dụ 19990000.</p>${S.items.map((it,i)=>`<div class="card"><h3>${i+1}. ${esc(it.m)} · ${esc(it.c)}</h3><div class="fields"><label class="wide"><span>Link sản phẩm trên ShopDunk <small style="font-weight:400;color:var(--mute)">(dán link trước, tên và giá sẽ tự điền)</small></span><input class="tx" data-i="${i}" data-f="link" id="f${i}link" type="url" value="${esc(it.link)}" placeholder="https://shopdunk.com/products/..."><span class="lk" id="lk${i}">${lkInfo(it)}</span></label><label class="wide"><span>Tên sản phẩm <span class="req">*</span></span><input class="tx" data-i="${i}" data-f="name" id="f${i}name" value="${esc(it.name)}" placeholder="Tự điền khi dán link, hoặc nhập tay"></label><label><span>Giá niêm yết <span class="req">*</span></span><input class="tx" data-i="${i}" data-f="list" id="f${i}list" inputmode="numeric" value="${esc(it.list)}" placeholder="19990000"></label><label>Giá khuyến mãi<input class="tx" data-i="${i}" data-f="sale" id="f${i}sale" inputmode="numeric" value="${esc(it.sale)}" placeholder="Để trống nếu không giảm"></label>${sdSlug(it.link)&&!hasCol(it)?`<label class="wide">Các màu (link này chưa có dữ liệu màu, nhập tay, cách nhau bằng dấu phẩy)<input class="tx" data-i="${i}" data-f="colors" id="f${i}colors" value="${esc(it.colors||'')}" placeholder="Ví dụ: Đen, Xanh dương"></label>`:''}</div></div>`).join('')}<p class="msg" id="hint">${infoOk()?'':'Còn thiếu tên, giá niêm yết, hoặc link không phải của ShopDunk.'}</p>`+nav(true)}
+ if(S.step===6){
+  h=`<h2 tabindex="-1">Số lượng in cho từng mẫu</h2><p class="sub">Mỗi thẻ là một bản in.</p><ul class="list">${S.items.map((it,i)=>`<li><div><span class="sw" style="background:${hex(it.c)}"></span><div><b>${esc(it.name)}</b><br><span class="sub">${esc(it.c)} · ${vnd(num(it.sale)&&num(it.sale)<num(it.list)?num(it.sale):num(it.list))}</span></div></div><div class="qty"><button class="btn" data-dq="${i}" data-d="-1" aria-label="Bớt 1">−</button><input id="n${i}" data-qi="${i}" type="number" min="1" max="999" inputmode="numeric" value="${it.qty}" aria-label="Số lượng ${esc(it.name)}"><button class="btn" data-dq="${i}" data-d="1" aria-label="Thêm 1">+</button></div></li>`).join('')}</ul><p class="total" id="tot">Tổng: ${total()} thẻ</p><div class="nav"><button class="btn" data-go="5">Quay lại</button><button class="btn pri" id="confirm">Xác nhận</button></div>`}
+ if(S.step===7){const z=S.items.map(it=>imgOf(it)||DEF);
+  h=`<div class="noprint"><h2 tabindex="-1">Mẫu in</h2><p class="sub">${total()} thẻ từ ${S.items.length} mẫu. Mỗi thẻ in đúng kích thước ảnh mặt trước (${[...new Set(z.map(d=>`${Math.round(d.w*2)} × ${Math.round(d.h)} mm`))].join(', ')}), mỗi thẻ một trang. Mã QR tự tạo từ link sản phẩm.</p><div class="bar"><button class="btn pri" id="pdf">Xuất file PDF</button><button class="btn" id="print">In</button></div><p class="msg" id="pmsg"></p></div><div class="sheet" id="sheet">${sheet()}</div>`+nav(false);
+  const W=Math.max(...z.map(d=>d.w*2)),H=Math.max(...z.map(d=>d.h));let st=$('pg');if(!st){st=document.createElement('style');st.id='pg';document.head.append(st)}st.textContent=`@page{size:${W}mm ${H}mm;margin:0}`}
+ $('view').innerHTML=h+(S.step<4?nav(S.step<3):'');save();if(S.step===5)S.items.forEach((_,i)=>liveFetch(i));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.k){const k=b.dataset.k;pick(k,k==='year'?+b.dataset.v:b.dataset.v)}
+ else if(b.dataset.go!==undefined)go(+b.dataset.go);
+ else if(b.dataset.del!==undefined){S.items.splice(+b.dataset.del,1);S.ok=false;render()}
+ else if(b.dataset.dq!==undefined){const it=S.items[+b.dataset.dq];it.qty=Math.min(999,Math.max(1,it.qty+ +b.dataset.d));render()}
+ else if(b.id==='more'){Object.assign(S,{brand:null,year:null,model:null,color:null,q:''});S.step=0;render()}
+ else if(b.id==='confirm'){S.ok=true;go(7)}
+ else if(b.id==='print'){try{window.print()}catch(x){$('pmsg').textContent='Trình duyệt chặn lệnh in ở đây. Hãy dùng Xuất file PDF rồi in file PDF.'}}
+ else if(b.id==='pdf')exportPdf(b);
+});
+document.addEventListener('input',e=>{const t=e.target,id=t.id;
+ if(id==='q'){S.q=t.value;const p=t.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(p,p)}
+ else if(id==='vn'){S.vnOnly=t.checked;render()}
+ else if(t.dataset.f&&t.dataset.img===undefined){S.items[+t.dataset.i][t.dataset.f]=t.value;if(t.dataset.f==='link'){const it=S.items[+t.dataset.i];if(autoFill(it))for(const f of ['name','list','sale']){const e=$('f'+t.dataset.i+f);if(e)e.value=it[f]}const ii=+t.dataset.i;clearTimeout(LT[ii]);LT[ii]=setTimeout(()=>liveFetch(ii),500);const need=!!(sdSlug(it.link)&&!hasCol(it)),has=!!$('f'+t.dataset.i+'colors');$('lk'+t.dataset.i).innerHTML=lkInfo(it);if(need!==has){const p=t.selectionStart,id=t.id;render();const q=$(id);q.focus();q.setSelectionRange(p,p);return}}S.ok=false;steps();const n=$('next');if(n)n.disabled=!can(6);$('hint').textContent=infoOk()?'':'Còn thiếu tên, giá niêm yết, hoặc link không phải của ShopDunk.';save()}
+ else if(t.dataset.qi!==undefined){const v=parseInt(t.value,10);if(v>=1){S.items[+t.dataset.qi].qty=Math.min(999,v);steps();$('tot').textContent=`Tổng: ${total()} thẻ`;save()}}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.img!==undefined){const f=t.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{const it=S.items[+t.dataset.img],g=new Image();g.onload=()=>{it.img=r.result;it.iw=+(g.naturalWidth/300*25.4).toFixed(2);it.ih=+(g.naturalHeight/300*25.4).toFixed(2);render()};g.src=r.result};r.readAsDataURL(f);return}if(t.dataset.qi!==undefined)t.value=S.items[+t.dataset.qi].qty});
+const lib=u=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=no;document.head.append(x)});
+const NOFILE='Trang trên Claude chỉ cho thành viên trong tổ chức (đã đăng nhập) tải file. Hãy đăng nhập Claude, hoặc mở bản trên máy (thư mục IN THE GIA, file index.html) để xuất PDF.';
+async function exportPdf(b){const m=$('pmsg');b.disabled=true;
+ try{m.textContent='Đang tạo PDF...';
+  if(!window.html2canvas)await lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;background:#fff';document.body.append(box);
+  let pdf=null,n=0;
+  for(const it of S.items){const z=imgOf(it)||DEF,W=z.w*2,H=z.h;box.innerHTML=tag(it);const el=box.firstElementChild;el.style.margin='0';
+   await Promise.all([...el.querySelectorAll('img')].map(g=>g.complete?0:new Promise(r=>{g.onload=g.onerror=r})));
+   const cv=await html2canvas(el,{scale:3.125,backgroundColor:'#ffffff',useCORS:true,logging:false});const data=cv.toDataURL('image/jpeg',.92);
+   for(let k=0;k<it.qty;k++){const o=W>H?'l':'p';if(!pdf)pdf=new jspdf.jsPDF({unit:'mm',format:[W,H],orientation:o});else pdf.addPage([W,H],o);pdf.addImage(data,'JPEG',0,0,W,H);m.textContent=`Đang tạo PDF... ${++n}/${total()} thẻ`}}
+  box.remove();const blob=pdf.output('blob');
+  const inA=!!window.claude?.use;if(inA&&!DL){try{DL=await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),5000))])}catch(x){DL=null}}
+  if(DL){try{await DL.save({filename:'the-gia.pdf',data:blob});m.textContent='Đã xuất file the-gia.pdf.'}catch(x){m.textContent=x&&x.code==='declined'?'Bạn đã huỷ lưu file.':NOFILE}}else if(inA){m.textContent=NOFILE}else{pdf.save('the-gia.pdf');m.textContent='Đã xuất file the-gia.pdf.'}
+ }catch(e){m.textContent=e&&e.code==='declined'?'Bạn đã huỷ lưu file.':'Chưa xuất được PDF, thử lại sau.'}
+ b.disabled=false}
+const start=d=>{if(d&&Array.isArray(d.items)){S={...S,...d};S.items.forEach(i=>{i.lp=null;if(!i.ms){const m=D.find(x=>x.c.some(c=>c.s===i.s));if(m)i.ms=m.s}});S.step=Math.min(S.step,maxStep());if(S.step===1)S.step=S.brand?2:0}render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+try{window.claude?.use?.('downloads')?.then(d=>{DL=d;if(d&&S.step===7)render()},()=>{})}catch(x){}
+}
+</script></body></html>
