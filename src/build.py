@@ -16,9 +16,9 @@ OUT = {}
 def outline(im, key, dpi):
     # mirrored silhouette of the photo: white fill + dark edge line (~0.3 mm), transparent outside
     a = ImageOps.mirror(im.convert('RGBA').split()[-1])
-    hsh = hashlib.md5(a.tobytes() + b"w5p").hexdigest()[:10]
+    hsh = hashlib.md5(a.tobytes() + b"w3p").hexdigest()[:10]
     if hsh in OUT: return OUT[hsh]
-    k = max(1, round(0.5 / 25.4 * dpi))
+    k = max(1, round(0.3 / 25.4 * dpi))
     pad = Image.new('L', (a.width + 2 * k + 2, a.height + 2 * k + 2), 0); pad.paste(a, (k + 1, k + 1))
     inner = pad.filter(ImageFilter.MinFilter(2 * k + 1)).crop((k + 1, k + 1, k + 1 + a.width, k + 1 + a.height))
     o = Image.new('RGBA', a.size, (0, 0, 0, 0)); o.putalpha(a)
