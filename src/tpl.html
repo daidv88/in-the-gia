@@ -90,11 +90,11 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}footer 
 .lb .row{display:flex;align-items:center;gap:.5em;margin-top:.35em}
 .lb .off{background:#e30613;color:#fff;font-size:.8em;font-weight:800;padding:.15em .5em;border-radius:.4em}
 .lb .pr{font-size:min(2.35em, calc(var(--w) * .145));font-weight:800;color:#e30613;line-height:1.05;white-space:nowrap;letter-spacing:-.01em}
-.lb .ft0{visibility:hidden}.lb .ft{display:flex;align-items:center;gap:.8em;flex:none}
-.lb .qr{width:48%;aspect-ratio:1;background:#183fc6;padding:2.5%;border-radius:8%;flex:none}
-.lb .qr img{display:block;width:100%;height:100%;background:#fff;border-radius:10%;padding:6%;image-rendering:pixelated}
-.lb .ft small{font-size:.72em;color:#6e6e73;line-height:1.3}
-.lb .ft b{display:block;color:#1d1d1f;font-size:1.1em}/*L*/
+.lb .ft0{visibility:hidden}.lb .ft{display:flex;align-items:center;gap:.6em;flex:none}
+.lb .qr{width:58%;aspect-ratio:1;background:#183fc6;padding:2.2%;border-radius:7%;flex:none}
+.lb .qr img{display:block;width:100%;height:100%;background:#fff;border-radius:6%;padding:0;image-rendering:pixelated}
+.lb .ft small{font-size:.66em;min-width:0;color:#6e6e73;line-height:1.3}
+.lb .ft b{display:block;color:#1d1d1f;font-size:1.05em;white-space:nowrap}/*L*/
 @media print{html{-webkit-print-color-adjust:exact;print-color-adjust:exact}header,footer,.noprint{display:none!important}main .wrap{padding:0;max-width:none}.sheet{display:block;border:0;padding:0;overflow:visible;border-radius:0}body{background:#fff}.lb{margin:0;break-after:page;page-break-after:always}.lb:last-child{break-after:auto;page-break-after:auto}}
 .sheet{gap:6px}
 :root{--page:light-dark(#f4f6f9,#0e1216);--surf:light-dark(#fff,#161c23);--line:light-dark(#e4e7ec,#29313a);--line2:light-dark(#d0d5dd,#3a434d);--ink:light-dark(#101828,#eef1f4);--mute:light-dark(#667085,#98a2b3);--blue:#183fc6;--blue2:light-dark(#eef2ff,#1b2440);--red:#d92d20;--green:#067647}
@@ -268,7 +268,9 @@ function paint(r,full){const i=S.rows.indexOf(r);if(i<0||S.view!=='edit')return;
 // ---- print view (unchanged tag design) ----
 const QR={};
 function qr(link){if(!/^https?:\/\//i.test(link))return null;if(link in QR)return QR[link];
- try{const d=document.createElement('div');new QRCode(d,{text:link,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});QR[link]=d.querySelector('canvas').toDataURL()}catch(e){QR[link]=null}return QR[link]}
+ try{const d=document.createElement('div'),o=new QRCode(d,{text:link,width:256,height:256,correctLevel:QRCode.CorrectLevel.L}),m=o._oQRCode;
+  if(m&&m.getModuleCount){const n=m.getModuleCount(),Z=3,px=12,c=document.createElement('canvas');c.width=c.height=(n+Z*2)*px;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(m.isDark(r,k))x.fillRect((k+Z)*px,(r+Z)*px,px,px);QR[link]=c.toDataURL()}
+  else QR[link]=d.querySelector('canvas').toDataURL()}catch(e){QR[link]=null}return QR[link]}
 function tag(it){const l=num(it.list),s=num(it.sale),has=s&&s<l,q=it.qr!==false?qr(sdSlug(it.link)?url(it.link):'https://shopdunk.com/'):null,pro=/pro|ultra/i.test(it.m),im=imgOf(it),z=im||DEF;
  const ph=im?`<img alt="" src="${esc(im.src)}">`:`<div class="bk" style="--c:${hex(it.c||'')}"></div><div class="bump"><i></i><i></i>${pro?'<i></i>':''}</div>`;
  const cl=colorsOf(it);
@@ -287,7 +289,7 @@ function layout(){const pages=[];let pg=null,x=0,y=0,rh=0;
 function fitTags(root){root.querySelectorAll('.lb').forEach(lb=>{const tx=lb.querySelector('.tx');if(!tx)return;lb.style.fontSize='';const q=lb.querySelector('.qr');if(q)q.style.width='';
  const base=parseFloat(getComputedStyle(lb).fontSize);let s=1;
  const over=()=>tx.scrollHeight>tx.clientHeight+1||[...tx.querySelectorAll('.pr,.nm')].some(e=>e.scrollWidth>e.clientWidth+1)||tx.scrollWidth>tx.clientWidth+1;
- for(let i=0;i<30&&over();i++){s*=.95;lb.style.fontSize=(base*s)+'px';if(q)q.style.width=(48*Math.max(s,.6))+'%'}})}
+ for(let i=0;i<30&&over();i++){s*=.95;lb.style.fontSize=(base*s)+'px';if(q)q.style.width=(58*Math.max(s,.7))+'%'}})}
 function printHtml(){const its=items(),z=its.map(it=>imgOf(it)||DEF),pages=layout();
  let st=$('pg');if(!st){st=document.createElement('style');st.id='pg';document.head.append(st)}st.textContent=`@page{size:A4 portrait;margin:${A4.M}mm}`;
  return `<div class="noprint"><div class="top"><div class="l"><button class="btn" id="back">← Sửa thông tin</button><h2 tabindex="-1" style="margin:0">Mẫu in</h2></div><div class="l"><button class="btn pri" id="pdf">Xuất file PDF</button><button class="btn" id="print">In</button></div></div><p class="sub">${total()} thẻ, xếp trên ${pages.length} trang giấy A4. Mỗi thẻ in đúng kích thước ảnh mặt trước (${[...new Set(z.map(d=>`${Math.round(d.w*2)} × ${Math.round(d.h)} mm`))].join(', ')}).</p><p class="msg" id="pmsg"></p></div><div class="sheet" id="sheet">${pages.map(p=>`<div class="a4p"><div class="a4">${p.map(t=>`<div class="a4t" style="left:${t.x}mm;top:${t.y}mm">${tag(t.it)}</div>`).join('')}</div></div>`).join('')}</div>`}
