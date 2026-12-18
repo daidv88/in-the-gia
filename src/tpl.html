@@ -206,7 +206,7 @@ function liveFetch(r){const g=sdSlug(r.link);if(!LIVE||!g||r.lv===g||r.lp===g)re
  fetch('/api/sd?slug='+encodeURIComponent(g)).then(x=>x.json()).then(d=>{if(sdSlug(r.link)!==g)return;r.lp=null;if(!d||!d.ok){r.lf=g;paint(r);return}
   const cur=JSON.stringify([r.name,r.list,r.sale]);if(!r.name.trim()||cur===r.afv){r.name=d.name;r.list=String(d.list);r.sale=d.sale?String(d.sale):'';r.afv=JSON.stringify([r.name,r.list,r.sale])}
   r.lv=g;r.lc=d.colors||[];r.af=g;guess(r);paint(r,true);save()}).catch(()=>{r.lp=null;r.lf=g;paint(r)})}
-function status(r){const g=sdSlug(r.link);if(g===null)return ['','Dán link sản phẩm ShopDunk, giá và màu sẽ tự điền.'];if(g===false)return ['no','Chỉ nhận link từ https://shopdunk.com/'];if(!g)return ['no','Hãy dán link trang sản phẩm, dạng shopdunk.com/products/...'];
+function status(r){const g=sdSlug(r.link);if(g===null)return ['','Dán link sản phẩm ShopDunk, giá và màu sẽ tự điền.'];if(g===false||!g)return ['','Link này không tự điền được, hãy nhập tên và giá. Mã QR sẽ dẫn về trang chủ shopdunk.com.'];
  if(r.lv===g)return ['ok','Đã lấy giá và màu mới nhất từ ShopDunk. Bạn có thể sửa lại.'];if(r.lp===g)return ['','Đang lấy giá mới nhất từ ShopDunk…'];
  if(SDI[g])return ['ok',`Đã tự điền từ dữ liệu ngày 17/12/2026${LIVE&&r.lf===g?' (chưa đọc được giá mới nhất)':''}. Bạn có thể sửa lại.`];return ['no','Chưa có dữ liệu cho link này. Hãy nhập tay.']}
 
@@ -214,7 +214,7 @@ function status(r){const g=sdSlug(r.link);if(g===null)return ['','Dán link sả
 const model=r=>D.find(m=>m.s===r.ms);
 const color=r=>model(r)?.c.find(c=>c.s===r.s);
 const linkOk=r=>sdSlug(r.link)!==false;
-const miss=r=>{const m=[];if(!r.name.trim())m.push('tên');if(!num(r.list))m.push('giá niêm yết');if(!linkOk(r))m.push('link ShopDunk');if(!r.ms)m.push('mẫu máy');else if(!r.s)m.push('màu sắc');return m};
+const miss=r=>{const m=[];if(!r.name.trim())m.push('tên');if(!num(r.list))m.push('giá niêm yết');if(!r.ms)m.push('mẫu máy');else if(!r.s)m.push('màu sắc');return m};
 const used=()=>S.rows.filter(r=>r.link.trim()||r.name.trim()||r.ms);
 const ready=()=>used().length&&used().every(r=>!miss(r).length);
 const total=()=>used().reduce((a,r)=>a+r.qty,0);
@@ -268,7 +268,7 @@ function paint(r,full){const i=S.rows.indexOf(r);if(i<0||S.view!=='edit')return;
 const QR={};
 function qr(link){if(!/^https?:\/\//i.test(link))return null;if(link in QR)return QR[link];
  try{const d=document.createElement('div');new QRCode(d,{text:link,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});QR[link]=d.querySelector('canvas').toDataURL()}catch(e){QR[link]=null}return QR[link]}
-function tag(it){const l=num(it.list),s=num(it.sale),has=s&&s<l,q=it.qr!==false&&sdSlug(it.link)?qr(url(it.link)):null,pro=/pro|ultra/i.test(it.m),im=imgOf(it),z=im||DEF;
+function tag(it){const l=num(it.list),s=num(it.sale),has=s&&s<l,q=it.qr!==false?qr(sdSlug(it.link)?url(it.link):'https://shopdunk.com/'):null,pro=/pro|ultra/i.test(it.m),im=imgOf(it),z=im||DEF;
  const ph=im?`<img alt="" src="${esc(im.src)}">`:`<div class="bk" style="--c:${hex(it.c||'')}"></div><div class="bump"><i></i><i></i>${pro?'<i></i>':''}</div>`;
  const cl=colorsOf(it);
  return `<div class="lb" style="--w:${z.w}mm;--h:${z.h}mm;--f:${Math.min(z.h*.047,z.w*.064).toFixed(2)}mm"><div class="ph">${ph}</div><div class="tx"><div class="hd"><div class="nm">${esc(it.name)}</div>${cl.length?`<div class="cls${cl.length>6?' many':''}"><b>Màu:</b>${cl.map(([n,h])=>`<i title="${esc(n)}" style="background:${okHex(h)}"></i>`).join('')}</div>`:''}<hr></div><div class="pz">${has?`<div class="lbl">Giá niêm yết</div><div class="ny">${vnd(l)}</div><div class="row"><div class="lbl">Giá khuyến mãi</div><span class="off">-${Math.round((1-s/l)*100)}%</span></div><div class="pr">${vnd(s)}</div>`:`<div class="lbl">Giá bán</div><div class="pr">${vnd(l)}</div>`}</div>${q?`<div class="ft"><div class="qr"><img alt="" src="${q}"></div><small><b>Quét mã QR</b>để xem chi tiết và khuyến mãi</small></div>`:''}</div></div>`}
