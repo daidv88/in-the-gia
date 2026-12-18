@@ -19,11 +19,14 @@ function parseShopDunk(html){
   return {name,list,sale,colors};
 }
 async function handle(req) {
-  const slug = (new URL(req.url).searchParams.get('slug') || '').toLowerCase();
+  const raw = (new URL(req.url).searchParams.get('slug') || '').toLowerCase();
+  const pm = raw.match(/^(?:([ps]):)?(.*)$/);
+  const host = { '': 'shopdunk.com', p: 'shopdunkplus.com', s: 'samcenter.vn' }[pm[1] || ''];
+  const slug = pm[2];
   const head = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, s-maxage=300, max-age=60' };
   if (!/^[a-z0-9][a-z0-9-]{0,200}$/.test(slug)) return new Response(JSON.stringify({ ok: false, error: 'slug' }), { status: 400, headers: head });
   try {
-    const r = await fetch('https://shopdunk.com/products/' + slug, { headers: { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36', 'accept-language': 'vi-VN,vi;q=0.9' }, redirect: 'follow', signal: AbortSignal.timeout(8000) });
+    const r = await fetch('https://' + host + '/products/' + slug, { headers: { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36', 'accept-language': 'vi-VN,vi;q=0.9' }, redirect: 'follow', signal: AbortSignal.timeout(8000) });
     if (!r.ok) return new Response(JSON.stringify({ ok: false, error: 'http ' + r.status }), { status: 502, headers: head });
     const d = parseShopDunk(await r.text());
     if (!d || !d.name || !d.list) return new Response(JSON.stringify({ ok: false, error: 'parse' }), { status: 502, headers: head });

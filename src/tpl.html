@@ -189,7 +189,7 @@ const blank=()=>({link:'',name:'',list:'',sale:'',colors:'',b:'',ms:'',s:'',qty:
 let S={view:'edit',rows:[blank()]},DL=null,LT={};
 
 // ---- ShopDunk link ----
-const sdSlug=l=>{l=(l||'').trim();if(!l)return null;try{const u=new URL(/^https?:\/\//i.test(l)?l:'https://'+l);if(!/^(www\.)?shopdunk\.com$/i.test(u.hostname))return false;const m=u.pathname.match(/^\/products\/([^/]+)\/?$/);return m?decodeURIComponent(m[1]).toLowerCase():''}catch(e){return false}};
+const sdSlug=l=>{l=(l||'').trim();if(!l)return null;try{const u=new URL(/^https?:\/\//i.test(l)?l:'https://'+l);const hm=u.hostname.toLowerCase().replace(/^www\./,''),px={'shopdunk.com':'','shopdunkplus.com':'p:','samcenter.vn':'s:'}[hm];if(px===undefined)return false;const m=u.pathname.match(/^\/products\/([^/]+)\/?$/);return m?px+decodeURIComponent(m[1]).toLowerCase():''}catch(e){return false}};
 const url=l=>{l=l.trim();return !l?'':/^https?:\/\//i.test(l)?l:'https://'+l};
 const colorsOf=r=>{const g=sdSlug(r.link);if(g&&r.lv===g&&r.lc&&r.lc.length)return r.lc;if(g&&SDC[g])return SDC[g];return (r.colors||'').split(',').map(x=>x.trim()).filter(Boolean).map(n=>[n,hex(n)])};
 const hasCol=r=>{const g=sdSlug(r.link);return !!(g&&((r.lv===g&&r.lc&&r.lc.length)||SDC[g]))};
@@ -294,7 +294,7 @@ let PEND=null;
 const XLSXJS='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const nrm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim();
 const COLS=[['link',/^link/],['name',/^ten/],['list',/niem yet/],['sale',/khuyen mai|km/],['b',/^hang/],['ms',/mau may|model/],['s',/mau sac|^mau$/],['qty',/so luong/],['qr',/qr/]];
-const LINKRE=/((?:https?:\/\/)?(?:www\.)?shopdunk\.com\/products\/[^\s,;\t"]+)/i;
+const LINKRE=/((?:https?:\/\/)?(?:www\.)?(?:shopdunk\.com|shopdunkplus\.com|samcenter\.vn)\/products\/[^\s,;\t"]+)/i;
 function headMap(row){const m={};row.forEach((c,i)=>{const k=nrm(c);for(const [f,re] of COLS)if(m[f]===undefined&&re.test(k)){m[f]=i;break}});return m.link!==undefined?m:null}
 function rowFrom(cells,m){const g=f=>m[f]===undefined?'':String(cells[m[f]]??'').trim();const lk=g('link').match(LINKRE);if(!lk&&!g('name'))return null;
  const r=blank();if(lk){r.link=lk[1];autoFill(r)}
