@@ -10,6 +10,23 @@ for x in rows:
     m['c'].append({'n': x['color'], 's': x['sku_slug'], 'o': x['online_only'] == 'True', 'v': x['vn_available'] == 'True', 'note': x['note_vi']})
 os.makedirs(imgout, exist_ok=True)
 IMG = {}
+import hashlib
+from PIL import ImageFilter, ImageOps
+OUT = {}
+def outline(im, key, dpi):
+    # mirrored silhouette of the photo: white fill + dark edge line (~0.3 mm), transparent outside
+    a = ImageOps.mirror(im.convert('RGBA').split()[-1])
+    hsh = hashlib.md5(a.tobytes()).hexdigest()[:10]
+    if hsh in OUT: return OUT[hsh]
+    k = max(1, round(0.3 / 25.4 * dpi))
+    inner = a.filter(ImageFilter.MinFilter(2 * k + 1))
+    o = Image.new('RGBA', a.size, (29, 29, 31, 0)); o.putalpha(a)
+    w = Image.new('RGBA', a.size, (255, 255, 255, 0)); w.putalpha(inner)
+    o = Image.alpha_composite(o, w)
+    name = 'o-' + hsh + '.webp'
+    o.save(os.path.join(imgout, name), 'WEBP', lossless=True, method=6)
+    OUT[hsh] = ('data:image/webp;base64,' + base64.b64encode(open(os.path.join(imgout, name),'rb').read()).decode()) if inline else 'img/' + name
+    return OUT[hsh]
 low = lambda s: s.strip().lower()
 for m in models.values():
     d = os.path.join(imgsrc, m['b'], m['m'])
@@ -25,7 +42,7 @@ for m in models.values():
         w, h = round(im.width / dpi * 25.4, 2), round(im.height / dpi * 25.4, 2)
         name = key + '.webp'
         im.convert('RGBA').save(os.path.join(imgout, name), 'WEBP', quality=88, method=6)
-        IMG[key] = [('data:image/webp;base64,' + base64.b64encode(open(os.path.join(imgout, name),'rb').read()).decode()) if inline else 'img/' + name, w, h]
+        IMG[key] = [('data:image/webp;base64,' + base64.b64encode(open(os.path.join(imgout, name),'rb').read()).decode()) if inline else 'img/' + name, w, h, outline(im, key, dpi)]
 data = json.dumps(list(models.values()), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 s = open(tpl, encoding='utf-8').read().replace('__DATA__', data).replace('__IMG__', json.dumps(IMG)).replace('__SDI__', open(os.path.join(os.path.dirname(os.path.abspath(tpl)),'sd_info.json'),encoding='utf-8').read().replace('</','<\\/')).replace('__SDC__', open(os.path.join(os.path.dirname(os.path.abspath(tpl)),'sd_colors.json'),encoding='utf-8').read().replace('</','<\\/'))
 open(out, 'w', encoding='utf-8').write(s)
