@@ -211,12 +211,12 @@ function rowHtml(r,i){const m=model(r),ms=D.filter(x=>x.b===r.b).sort((a,b)=>b.y
  </div>
  <button class="del" data-del="${i}" aria-label="Xoá dòng ${i+1}" title="Xoá dòng">×</button>
 </div>`}
-function editHtml(){return `<div class="top"><div class="l"><button class="btn" id="bulk">Nhập theo danh sách</button><span class="sub" style="margin:0">Mỗi dòng là một mẫu thẻ. Dán link ShopDunk, giá và màu tự điền. Chọn máy để lấy ảnh mặt trước.</span></div></div>
+function editHtml(){return `<div class="top"><div class="l"><button class="btn" id="bulk">Nhập theo danh sách</button><button class="btn" id="tpl" title="Tải file Excel mẫu để điền danh sách">Tải file mẫu</button><span class="sub" style="margin:0">Mỗi dòng là một mẫu thẻ. Dán link ShopDunk, giá và màu tự điền. Chọn máy để lấy ảnh mặt trước.</span></div></div>
  <div class="cols"><div>Thông tin từ ShopDunk</div><div>Máy, số lượng, QR</div><div></div></div>
  <div id="rows">${S.rows.map(rowHtml).join('')}</div>
  <div class="foot"><button class="add" id="add" aria-label="Thêm dòng" title="Thêm dòng">+</button><div class="l" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="sum" id="sum"></span><button class="btn pri" id="preview">Xem mẫu in</button></div></div>
  <p class="msg" id="hint"></p>
- <dialog id="dlg"><h2 style="font-size:24px">Nhập theo danh sách</h2><p class="sub" style="margin-bottom:10px">Mỗi dòng một link sản phẩm ShopDunk. Có thể thêm số lượng sau dấu phẩy, ví dụ:<br><code>https://shopdunk.com/products/op-lung-iphone-duo, 3</code></p><textarea id="bulktx" placeholder="Dán danh sách link vào đây"></textarea><p class="sub" style="margin:8px 0 0">Hoặc chọn file .txt / .csv: <input type="file" id="bulkfile" accept=".txt,.csv,text/plain,text/csv"></p><div class="nav" style="margin-top:16px"><button class="btn" id="bulkno">Huỷ</button><button class="btn pri" id="bulkok">Thêm vào bảng</button></div></dialog>`}
+ <dialog id="dlg"><h2 style="font-size:24px">Nhập theo danh sách</h2><p class="sub" style="margin-bottom:10px"><b>Cách 1:</b> chọn file mẫu đã điền (bấm <b>Tải file mẫu</b> để lấy file): <input type="file" id="bulkfile" accept=".xlsx,.xls,.csv,.txt"></p><p class="sub" id="bulkinfo" style="margin:0 0 10px"></p><p class="sub" style="margin-bottom:10px"><b>Cách 2:</b> dán danh sách, mỗi dòng một link ShopDunk, có thể thêm số lượng sau dấu phẩy (ví dụ <code>https://shopdunk.com/products/op-lung-iphone-duo, 3</code>). Cũng có thể copy cả bảng từ file mẫu rồi dán vào đây.</p><textarea id="bulktx" placeholder="Dán danh sách link vào đây"></textarea><div class="nav" style="margin-top:16px"><button class="btn" id="bulkno">Huỷ</button><button class="btn pri" id="bulkok">Thêm vào bảng</button></div></dialog>`}
 function summary(){const u=used(),bad=u.filter(r=>miss(r).length).length;$('sum').textContent=`${u.length} mẫu · ${total()} thẻ`;$('hint').textContent=!u.length?'Chưa có dòng nào.':bad?`${bad} dòng còn thiếu thông tin, bấm Xem mẫu in để xem chỗ thiếu.`:'';}
 // update one row in place without losing focus
 function paint(r,full){const i=S.rows.indexOf(r);if(i<0||S.view!=='edit')return;const el=document.querySelector(`.rw[data-i="${i}"]`);if(!el)return;
@@ -247,16 +247,58 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(b.dataset.qr!==undefined){const r=rowOf(b);r.qr=b.dataset.qr==='1';b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save()}
  else if(b.id==='preview'){used().forEach(r=>r.touched=true);if(!ready()){render();const x=document.querySelector('.rw.bad');x?.scrollIntoView({block:'center'});return}S.view='print';render();$('view').querySelector('h2')?.focus();scrollTo(0,0)}
  else if(b.id==='back'){S.view='edit';render()}
- else if(b.id==='bulk'){$('dlg').showModal();$('bulktx').focus()}
+ else if(b.id==='bulk'){PEND=null;$('bulkinfo').textContent='';$('bulkfile').value='';$('dlg').showModal()}
+ else if(b.id==='tpl')makeTemplate(b);
  else if(b.id==='bulkno')$('dlg').close();
- else if(b.id==='bulkok'){addList($('bulktx').value);$('dlg').close()}
+ else if(b.id==='bulkok'){if(PEND)addRows(PEND);else addList($('bulktx').value);PEND=null;$('dlg').close()}
  else if(b.id==='print'){try{window.print()}catch(x){$('pmsg').textContent='Trình duyệt chặn lệnh in ở đây. Hãy dùng Xuất file PDF rồi in file PDF.'}}
  else if(b.id==='pdf')exportPdf(b);
 });
-function addList(t){const add=[];for(const line of t.split(/\r?\n/)){const m=line.match(/((?:https?:\/\/)?(?:www\.)?shopdunk\.com\/products\/[^\s,;\t"]+)\s*[,;\t]?\s*(\d+)?/i);if(!m)continue;const r=blank();r.link=m[1];r.qty=Math.min(999,Math.max(1,+(m[2]||1)));autoFill(r);add.push(r)}
- if(!add.length)return;S.rows=S.rows.filter(r=>r.link.trim()||r.name.trim()||r.ms).concat(add);render()}
+// ---- bulk import (paste or template file) ----
+let PEND=null;
+const XLSXJS='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const nrm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim();
+const COLS=[['link',/^link/],['name',/^ten/],['list',/niem yet/],['sale',/khuyen mai|km/],['b',/^hang/],['ms',/mau may|model/],['s',/mau sac|^mau$/],['qty',/so luong/],['qr',/qr/]];
+const LINKRE=/((?:https?:\/\/)?(?:www\.)?shopdunk\.com\/products\/[^\s,;\t"]+)/i;
+function headMap(row){const m={};row.forEach((c,i)=>{const k=nrm(c);for(const [f,re] of COLS)if(m[f]===undefined&&re.test(k)){m[f]=i;break}});return m.link!==undefined?m:null}
+function rowFrom(cells,m){const g=f=>m[f]===undefined?'':String(cells[m[f]]??'').trim();const lk=g('link').match(LINKRE);if(!lk&&!g('name'))return null;
+ const r=blank();if(lk){r.link=lk[1];autoFill(r)}
+ const num=s=>s.replace(/[^0-9]/g,'');const nm=g('name'),l=num(g('list')),k=num(g('sale'));
+ if(nm)r.name=nm;if(l)r.list=l;if(m.sale!==undefined&&g('sale'))r.sale=k&&k!=='0'?k:'';
+ const q=parseInt(num(g('qty')));r.qty=Math.min(999,Math.max(1,q||1));
+ const qr=nrm(g('qr'));if(qr&&/^(khong|no|0|k|n|false)$/.test(qr))r.qr=false;
+ const bn=nrm(g('b')),mn=nrm(g('ms')),cn=nrm(g('s'));
+ if(mn){const md=D.find(x=>nrm(x.m)===mn&&(!bn||nrm(x.b)===bn))||D.find(x=>nrm(x.m)===mn);if(md){r.b=md.b;r.ms=md.s;r.s='';const c=cn&&md.c.find(c=>nrm(c.n)===cn);if(c)r.s=c.s;else if(md.c.length===1)r.s=md.c[0].s}}
+ else if(bn){const bb=D.find(x=>nrm(x.b)===bn);if(bb)r.b=bb.b}
+ if(!r.ms)guess(r);return r}
+function rowsFromTable(rows){rows=rows.filter(r=>r&&r.some(c=>String(c??'').trim()));let m=null,start=0;
+ for(let i=0;i<Math.min(rows.length,10);i++){const h=headMap(rows[i].map(String));if(h){m=h;start=i+1;break}}
+ const out=[];for(const cells of rows.slice(start)){let r;
+  if(m)r=rowFrom(cells,m);else{const line=cells.join(',');const lk=line.match(LINKRE);if(!lk)continue;const q=line.slice(line.indexOf(lk[1])+lk[1].length).match(/\d+/);r=rowFrom([lk[1],q?q[0]:''],{link:0,qty:1})}
+  if(r)out.push(r)}
+ return out}
+function addRows(add){if(!add.length)return;S.rows=S.rows.filter(r=>r.link.trim()||r.name.trim()||r.ms).concat(add);render();save()}
+function addList(t){const rows=t.split(/\r?\n/).map(l=>l.includes('\t')?l.split('\t'):[l]);addRows(rowsFromTable(rows))}
+async function readFile(f){const info=$('bulkinfo');info.textContent='Đang đọc file…';PEND=null;
+ try{let rows;if(/\.(xlsx|xls)$/i.test(f.name)){if(!window.XLSX)await lib(XLSXJS);const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''})}
+  else{const tx=(await f.text()).replace(/^\uFEFF/,'');if(!window.XLSX)await lib(XLSXJS).catch(()=>{});if(window.XLSX){const wb=XLSX.read(tx,{type:'string'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}else rows=tx.split(/\r?\n/).map(l=>l.split(/[,;\t]/))}
+  PEND=rowsFromTable(rows);info.innerHTML=PEND.length?`<b class="okk">Đã đọc ${PEND.length} dòng từ file ${esc(f.name)}. Bấm Thêm vào bảng.</b>`:'<b class="bad">Không tìm thấy dòng nào có link ShopDunk trong file.</b>';if(!PEND.length)PEND=null}
+ catch(e){info.innerHTML='<b class="bad">Không đọc được file. Hãy dùng file mẫu dạng .xlsx hoặc .csv.</b>'}}
+async function makeTemplate(btn){const o=btn.textContent;btn.disabled=true;btn.textContent='Đang tạo file…';
+ try{if(!window.XLSX)await lib(XLSXJS);const H=['Link sản phẩm (shopdunk.com)','Tên in trên thẻ','Giá niêm yết','Giá khuyến mãi','Hãng','Mẫu máy','Màu sắc','Số lượng in','In QR code (Có/Không)'];
+  const ex=['https://shopdunk.com/products/op-lung-iphone-18-pro17-pro-pitaka-edge-with-pitatap','','','','Apple','iPhone 18 Pro','Burgundy',2,'Có'];
+  const ws=XLSX.utils.aoa_to_sheet([H]);ws['!cols']=[{wch:70},{wch:40},{wch:14},{wch:14},{wch:10},{wch:26},{wch:22},{wch:12},{wch:20}];
+  const g=[['HƯỚNG DẪN ĐIỀN FILE MẪU'],[''],['1. Điền ở trang "Danh sách", từ dòng 2 trở xuống. Mỗi dòng là một mẫu thẻ giá.'],['2. Link sản phẩm: bắt buộc, chỉ nhận link https://shopdunk.com/products/...'],['3. Tên, Giá niêm yết, Giá khuyến mãi: để trống thì trang tự lấy từ link ShopDunk. Điền vào thì dùng giá trị bạn điền.'],['4. Giá khuyến mãi để trống hoặc 0 nếu không giảm giá (khi đã điền Giá niêm yết).'],['5. Hãng, Mẫu máy, Màu sắc: ghi đúng như trang "Mẫu máy" để lấy ảnh mặt trước. Để trống Mẫu máy thì trang tự đoán theo tên sản phẩm.'],['6. Số lượng in: để trống là 1.'],['7. In QR code: Có hoặc Không. Để trống là Có.'],['8. Lưu file (.xlsx), mở trang In thẻ giá, bấm Nhập theo danh sách và chọn file này.'],[''],['VÍ DỤ MỘT DÒNG:'],H,ex];
+  const wg=XLSX.utils.aoa_to_sheet(g);wg['!cols']=[{wch:70},{wch:20},{wch:14},{wch:14},{wch:10},{wch:16},{wch:12},{wch:12},{wch:20}];
+  const ml=[['Hãng','Mẫu máy','Năm','Màu sắc','Có ảnh mặt trước']];for(const m of D)for(const c of m.c)ml.push([m.b,m.m,m.y||'',c.n,IMG[c.s]||IMG[m.s]?'Có':'']);
+  const wm=XLSX.utils.aoa_to_sheet(ml);wm['!cols']=[{wch:10},{wch:28},{wch:8},{wch:26},{wch:16}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Danh sách');XLSX.utils.book_append_sheet(wb,wg,'Hướng dẫn');XLSX.utils.book_append_sheet(wb,wm,'Mẫu máy');
+  const inA=!!window.claude?.use;if(inA&&!DL){try{DL=await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),5000))])}catch(x){DL=null}}
+  if(inA){if(!DL){alert(NOFILE);return}const data=new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});try{await DL.save({filename:'mau-nhap-the-gia.xlsx',data})}catch(x){if(!(x&&x.code==='declined'))alert(NOFILE)}}
+  else XLSX.writeFile(wb,'mau-nhap-the-gia.xlsx')}
+ catch(e){alert('Không tạo được file mẫu: '+e.message)}finally{btn.disabled=false;btn.textContent=o}}
 document.addEventListener('change',e=>{const t=e.target;
- if(t.id==='bulkfile'){const f=t.files?.[0];if(!f)return;f.text().then(x=>{$('bulktx').value=x});return}
+ if(t.id==='bulkfile'){const f=t.files?.[0];if(!f)return;readFile(f);return}
  const r=rowOf(t);if(!r||!t.dataset.f)return;const f=t.dataset.f;
  if(f==='b'){r.b=t.value;r.ms='';r.s='';render();document.querySelector(`.rw[data-i="${S.rows.indexOf(r)}"] [data-f="ms"]`)?.focus()}
  else if(f==='ms'){r.ms=t.value;r.s='';const m=model(r);if(m&&m.c.length===1)r.s=m.c[0].s;render();document.querySelector(`.rw[data-i="${S.rows.indexOf(r)}"] [data-f="s"]`)?.focus()}
