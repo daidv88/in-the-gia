@@ -212,7 +212,7 @@ function rowHtml(r,i){const m=model(r),ms=D.filter(x=>x.b===r.b).sort((a,b)=>b.y
  <button class="del" data-del="${i}" aria-label="Xoá dòng ${i+1}" title="Xoá dòng">×</button>
 </div>`}
 function editHtml(){return `<div class="top"><div class="l"><button class="btn" id="bulk">Nhập theo danh sách</button><button class="btn" id="tpl" title="Tải file Excel mẫu để điền danh sách">Tải file mẫu</button><span class="sub" style="margin:0">Mỗi dòng là một mẫu thẻ. Dán link ShopDunk, giá và màu tự điền. Chọn máy để lấy ảnh mặt trước.</span></div></div>
- <div class="cols"><div>Thông tin từ ShopDunk</div><div>Máy, số lượng, QR</div><div></div></div>
+ <div class="cols"><div>Thông tin sản phẩm</div><div>Thông tin mẫu in</div><div></div></div>
  <div id="rows">${S.rows.map(rowHtml).join('')}</div>
  <div class="foot"><button class="add" id="add" aria-label="Thêm dòng" title="Thêm dòng">+</button><div class="l" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="sum" id="sum"></span><button class="btn pri" id="preview">Xem mẫu in</button></div></div>
  <p class="msg" id="hint"></p>
