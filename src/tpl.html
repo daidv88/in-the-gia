@@ -204,7 +204,7 @@ function rowHtml(r,i){const m=model(r),ms=D.filter(x=>x.b===r.b).sort((a,b)=>b.y
  </div>
  <div class="grp b">
   <label class="f"><span>Hãng</span><select data-f="b">${opts(BRANDS.map(b=>[b,b]),r.b,'Chọn hãng')}</select></label>
-  <label class="f"><span>Mẫu máy</span><select data-f="ms" ${r.b?'':'disabled'}>${opts(ms.map(x=>[x.s,`${x.m} (${x.y})`]),r.ms,r.b?'Chọn mẫu máy':'Chọn hãng trước')}</select></label>
+  <label class="f"><span>Mẫu máy</span><select data-f="ms" ${r.b?'':'disabled'}>${opts(ms.map(x=>[x.s,x.m]),r.ms,r.b?'Chọn mẫu máy':'Chọn hãng trước')}</select></label>
   <label class="f"><span>Màu sắc</span><select data-f="s" ${m?'':'disabled'}>${opts((m?.c||[]).map(c=>[c.s,c.n+(IMG[c.s]?' 📷':'')]),r.s,m?'Chọn màu':'Chọn mẫu trước')}</select></label>
   <label class="f"><span>Số lượng in</span><input data-f="qty" type="number" min="1" max="999" inputmode="numeric" value="${r.qty}"></label>
   <div class="f"><span>In QR code</span><div class="qrsw" role="group" aria-label="In QR code"><button type="button" data-qr="1" aria-pressed="${r.qr!==false}">Có</button><button type="button" data-qr="0" aria-pressed="${r.qr===false}">Không</button></div></div>
