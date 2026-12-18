@@ -150,7 +150,7 @@ main .wrap{padding-block:22px 0}
 .add{border-style:dashed!important}
 .sum{font-weight:700;font-size:14.5px}.sum small{display:block;font-weight:500;color:var(--mute);font-size:12.5px}
 #hint{margin:0;font-size:13px;color:var(--red)}#hint:empty{display:none}
-footer{background:var(--surf);font-size:13px}footer .wrap{padding-block:14px}
+footer{background:var(--surf);font-size:13px}footer .wrap{padding-block:14px}.fw{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#visits{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:var(--blue2);color:var(--blue);font-weight:700}#visits[hidden]{display:none}#visits svg{width:15px;height:15px}
 .sheet{background:var(--surf);border-radius:12px}
 dialog{border:1px solid var(--line);border-radius:16px;padding:24px;max-width:620px;background:var(--surf);color:var(--ink);box-shadow:0 24px 48px -12px rgba(16,24,40,.25)}
 dialog::backdrop{background:rgba(16,24,40,.5);backdrop-filter:blur(2px)}
@@ -167,7 +167,7 @@ dialog .nav{margin-top:18px;justify-content:flex-end}
 <p>Dán link sản phẩm ShopDunk để tự điền giá và màu, chọn máy để lấy ảnh mặt trước, đặt số lượng rồi xem mẫu in, in hoặc xuất PDF.</p>
 </div></header>
 <main><div class="wrap" id="view"></div></main>
-<footer class="noprint"><div class="wrap">Lưu hành nội bộ - Daidv@shopdunk.com</div></footer>
+<footer class="noprint"><div class="wrap fw"><span>Lưu hành nội bộ - Daidv@shopdunk.com</span><span id="visits" hidden></span></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
@@ -346,6 +346,8 @@ document.addEventListener('input',e=>{const t=e.target,r=rowOf(t);if(!r||!t.data
  if(f==='link'){const had=!!r.ms;if(autoFill(r))paint(r,true);else paint(r);if(!had&&r.ms)paint(r,true);clearTimeout(LT[S.rows.indexOf(r)]);LT[S.rows.indexOf(r)]=setTimeout(()=>liveFetch(r),500)}
  else{head(r);summary()}save()});
 
+(function(){if(!LIVE)return;let hit='';try{if(!sessionStorage.getItem('vis')){sessionStorage.setItem('vis','1');hit='?hit=1'}}catch(e){}
+ fetch('/api/count'+hit).then(x=>x.json()).then(d=>{if(!d||!d.ok)return;const v=$('visits');v.innerHTML=ICO.eye+'Lượt truy cập: <span></span>';v.querySelector('span').textContent=d.count.toLocaleString('vi-VN');v.hidden=false}).catch(()=>{})})();
 const lib=u=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=no;document.head.append(x)});
 const NOFILE='Trang trên Claude chỉ cho thành viên trong tổ chức (đã đăng nhập) tải file. Hãy mở trang ingiademo.vercel.app để xuất PDF.';
 async function exportPdf(b){const m=$('pmsg');b.disabled=true;
